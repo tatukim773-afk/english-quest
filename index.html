@@ -1,92 +1,99 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <title>シンプルメモアプリ</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f4f4;
-      margin: 0;
-      padding: 20px;
-    }
-
-    h1 {
-      text-align: center;
-    }
-
-    .container {
-      max-width: 600px;
-      margin: auto;
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-    }
-
-    textarea {
-      width: 100%;
-      height: 150px;
-      padding: 10px;
-      font-size: 16px;
-    }
-
-    button {
-      margin-top: 10px;
-      padding: 10px 15px;
-      border: none;
-      background: #007bff;
-      color: white;
-      cursor: pointer;
-      border-radius: 5px;
-    }
-
-    button:hover {
-      background: #0056b3;
-    }
-
-    .note {
-      margin-top: 20px;
-      padding: 10px;
-      background: #eee;
-      border-radius: 5px;
-      white-space: pre-wrap;
-    }
-  </style>
+<meta charset="UTF-8">
+<title>英語学習アプリ</title>
+<style>
+body { font-family: Arial; background:#f4f4f4; padding:20px; }
+.container { max-width:700px; margin:auto; background:white; padding:20px; border-radius:10px; }
+button { margin:5px; padding:10px; cursor:pointer; }
+textarea,input { width:100%; padding:10px; margin-top:10px; }
+.box { margin-top:20px; padding:10px; background:#eee; border-radius:5px; }
+</style>
 </head>
+
 <body>
 
 <div class="container">
-  <h1>メモアプリ</h1>
+<h1>英語学習アプリ</h1>
 
-  <textarea id="memo" placeholder="ここにメモを書く..."></textarea>
-  <br>
-  <button onclick="saveMemo()">保存</button>
-  <button onclick="clearMemo()">削除</button>
+<button onclick="mode='music'">🎵 音楽</button>
+<button onclick="mode='game'">🎮 ゲーム</button>
+<button onclick="mode='manga'">📖 漫画</button>
+<button onclick="mode='grammar'">📘 文法</button>
+<button onclick="mode='test'">🧪 テスト</button>
 
-  <div class="note" id="display"></div>
+<div class="box" id="question"></div>
+
+<input id="answer" placeholder="英語を入力">
+<button onclick="check()">回答</button>
+<button onclick="speak()">🔊 音声</button>
+
+<div id="result"></div>
 </div>
 
 <script>
-  // 読み込み時に表示
-  window.onload = function() {
-    const saved = localStorage.getItem("memo");
-    if (saved) {
-      document.getElementById("display").innerText = saved;
-      document.getElementById("memo").value = saved;
-    }
+
+let mode = "music";
+
+const data = {
+music: [
+  {q:"I ____ your love. (YOASOBI風)", a:"need"},
+  {q:"We ____ the world. (洋楽風)", a:"are"},
+],
+game: [
+  {q:"apple → 日本語", a:"りんご"},
+  {q:"学校 → English", a:"school"},
+],
+manga: [
+  {q:"I will become the ____ King! (One Piece風)", a:"Pirate"},
+  {q:"I have a ____ dream.", a:"big"},
+],
+grammar: [
+  {q:"He ____ (go) to school every day.", a:"goes"},
+  {q:"I ____ (be) happy yesterday.", a:"was"},
+],
+test: [
+  {q:"The government should implement stricter environmental policies.", a:""},
+  {q:"Globalization has significantly impacted cultural diversity.", a:""},
+]
+};
+
+let index = 0;
+
+function load(){
+  let list = data[mode];
+  let item = list[index % list.length];
+  document.getElementById("question").innerText = item.q;
+  document.getElementById("answer").value = "";
+  document.getElementById("result").innerText = "";
+}
+load();
+
+function check(){
+  let list = data[mode];
+  let item = list[index % list.length];
+  let ans = document.getElementById("answer").value;
+
+  if(mode==="test"){
+    document.getElementById("result").innerText = "模範解答なし（自分で考える）";
+  } else if(ans.toLowerCase() === item.a.toLowerCase()){
+    document.getElementById("result").innerText = "正解！";
+  } else {
+    document.getElementById("result").innerText = "不正解：" + item.a;
   }
 
-  function saveMemo() {
-    const text = document.getElementById("memo").value;
-    localStorage.setItem("memo", text);
-    document.getElementById("display").innerText = text;
-  }
+  index++;
+  setTimeout(load, 1000);
+}
 
-  function clearMemo() {
-    localStorage.removeItem("memo");
-    document.getElementById("memo").value = "";
-    document.getElementById("display").innerText = "";
-  }
+function speak(){
+  let text = document.getElementById("question").innerText;
+  let uttr = new SpeechSynthesisUtterance(text);
+  uttr.lang = "en-US";
+  speechSynthesis.speak(uttr);
+}
+
 </script>
 
 </body>
