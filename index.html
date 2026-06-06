@@ -1,132 +1,93 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<title>English Quest Premium</title>
-<style>
-body{font-family:Arial;max-width:1100px;margin:auto;padding:20px}
-.card{border:1px solid #ccc;padding:12px;border-radius:8px;margin:10px 0}
-textarea,input{width:100%;padding:8px}
-</style>
+  <meta charset="UTF-8">
+  <title>シンプルメモアプリ</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 150px;
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 15px;
+      border: none;
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .note {
+      margin-top: 20px;
+      padding: 10px;
+      background: #eee;
+      border-radius: 5px;
+      white-space: pre-wrap;
+    }
+  </style>
 </head>
 <body>
-<h1>English Quest Premium (試作版)</h1>
 
-<div class="card">
-<h2>学習データ</h2>
-<p>正解数: <span id="correct">0</span></p>
-<p>回答数: <span id="total">0</span></p>
-<p>苦手分野: <span id="weak">未分析</span></p>
-</div>
+<div class="container">
+  <h1>メモアプリ</h1>
 
-<div class="card">
-<h2>練習問題</h2>
-<p id="q"></p>
-<input id="a">
-<button onclick="check()">回答</button>
-<div id="r"></div>
-</div>
+  <textarea id="memo" placeholder="ここにメモを書く..."></textarea>
+  <br>
+  <button onclick="saveMemo()">保存</button>
+  <button onclick="clearMemo()">削除</button>
 
-<div class="card">
-<h2>自動復習</h2>
-<button onclick="showReview()">間違えた問題を表示</button>
-<div id="review"></div>
-</div>
-
-<div class="card">
-<h2>IELTS Writing</h2>
-<textarea id="essay" rows="6"></textarea>
-<button onclick="essay()">添削</button>
-<div id="essayResult"></div>
-</div>
-
-<div class="card">
-<h2>発音練習（簡易版）</h2>
-<p>Speak: "Education is important."</p>
-<button onclick="pronounce()">録音開始</button>
-<div id="pronounceResult"></div>
-</div>
-
-<div class="card">
-<h2>模擬試験</h2>
-<button onclick="mock()">開始</button>
-<div id="mockResult"></div>
+  <div class="note" id="display"></div>
 </div>
 
 <script>
-const questions=[
-{type:"vocab",q:"犬",a:"dog"},
-{type:"grammar",q:"I ___ to school every day.",a:"go"},
-{type:"ielts",q:"important の意味",a:"important"}
-];
+  // 読み込み時に表示
+  window.onload = function() {
+    const saved = localStorage.getItem("memo");
+    if (saved) {
+      document.getElementById("display").innerText = saved;
+      document.getElementById("memo").value = saved;
+    }
+  }
 
-let i=0;
-let wrong=JSON.parse(localStorage.getItem("wrong")||"[]");
-let stats=JSON.parse(localStorage.getItem("stats")||'{"correct":0,"total":0}');
-q.innerText=questions[i].q;
+  function saveMemo() {
+    const text = document.getElementById("memo").value;
+    localStorage.setItem("memo", text);
+    document.getElementById("display").innerText = text;
+  }
 
-function save(){
-localStorage.setItem("wrong",JSON.stringify(wrong));
-localStorage.setItem("stats",JSON.stringify(stats));
-document.getElementById("correct").innerText=stats.correct;
-document.getElementById("total").innerText=stats.total;
-}
-save();
-
-function check(){
-let ans=a.value.trim().toLowerCase();
-stats.total++;
-if(ans===questions[i].a.toLowerCase()){
-stats.correct++;
-r.innerText="正解";
-}else{
-r.innerText="不正解 正答:"+questions[i].a;
-wrong.push(questions[i]);
-}
-i=(i+1)%questions.length;
-q.innerText=questions[i].q;
-a.value="";
-analyze();
-save();
-}
-
-function analyze(){
-let counts={};
-wrong.forEach(x=>counts[x.type]=(counts[x.type]||0)+1);
-let max="なし",n=0;
-for(let k in counts){if(counts[k]>n){n=counts[k];max=k;}}
-weak.innerText=max;
-}
-
-function showReview(){
-review.innerHTML=wrong.map(x=>x.q).join("<br>") || "なし";
-}
-
-function essay(){
-let t=essay.value;
-let words=t.trim()?t.trim().split(/\s+/).length:0;
-let band=words>80?"5.5":"4.5";
-essayResult.innerText="推定IELTS Writing Band: "+band+" / 語数:"+words;
-}
-
-function pronounce(){
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR){pronounceResult.innerText="未対応";return;}
-const rec=new SR();
-rec.lang="en-US";
-rec.onresult=(e)=>{
-let txt=e.results[0][0].transcript;
-let score=txt.toLowerCase().includes("education")?80:50;
-pronounceResult.innerText="認識文: "+txt+" / 発音スコア(簡易): "+score;
-};
-rec.start();
-}
-
-function mock(){
-mockResult.innerText=
-"模擬試験\nReading 40問\nListening 40問\nWriting Task 1-2\nSpeaking Part 1-3";
-}
+  function clearMemo() {
+    localStorage.removeItem("memo");
+    document.getElementById("memo").value = "";
+    document.getElementById("display").innerText = "";
+  }
 </script>
+
 </body>
 </html>
